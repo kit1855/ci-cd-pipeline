@@ -32,7 +32,7 @@ jobs:
           username: ${{ secrets.SERVER2_USER }}
           key: ${{ secrets.SERVER2_SSH_PRIVATE_KEY }}
           script: |
-            cd /home/user/docker-env
+            cd /home/cicd/docker-env
             docker-compose down
             docker-compose pull
             docker-compose up -d --build
