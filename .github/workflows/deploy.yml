@@ -1,0 +1,38 @@
+name: Deploy to Server2
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Backend Image
+        run: docker build -t my-backend-api ./backend
+
+      - name: Run Container Tests
+        run: |
+          docker run -d --name test-api -p 5000:5000 my-backend-api
+          sleep 5
+          curl --fail http://localhost:5000/health
+          docker stop test-api
+          docker rm test-api
+
+  deploy:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Server2 via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER2_IP }}
+          username: ${{ secrets.SERVER2_USER }}
+          key: ${{ secrets.SERVER2_SSH_PRIVATE_KEY }}
+          script: |
+            cd /home/user/docker-env
+            docker-compose down
+            docker-compose pull
+            docker-compose up -d --build
